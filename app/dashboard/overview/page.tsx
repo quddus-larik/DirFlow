@@ -7,54 +7,42 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { AppWindow, Bug } from "lucide-react";
+import { AppWindow, Bug, FileCode2 } from "lucide-react";
+import { useUser } from "@clerk/nextjs";
 export default function Page() {
+  const { user } = useUser();
 
-  
 
 
   return (
-    
-      <div className="flex flex-col w-full h-full gap-3 pt-3">
-        <div className="flex flex-row w-full gap-2">
-          <Card className="w-full">
-            <CardHeader className="flex flex-row">
-              <Bug className="size-10" />
-            </CardHeader>
-            <CardContent>
-              <p>Card Content</p>
-            </CardContent>
-            <CardFooter>
-              <p>Card Footer</p>
-            </CardFooter>
-          </Card>
-          <Card className="w-full">
-            <CardHeader>
-              <AppWindow className="size-10" />
-            </CardHeader>
-            <CardContent>
-              <p>Card Content</p>
-            </CardContent>
-            <CardFooter>
-              <p>Card Footer</p>
-            </CardFooter>
-          </Card>
-          <Card className="w-full">
-            <CardHeader>
-              <CardTitle>Card Title</CardTitle>
-              <CardDescription>Card Description</CardDescription>
+    <div className="flex flex-col w-full h-full gap-3 pt-3">
+      <h1 className="font-poppins text-3xl font-medium ml-4">welcome, <span className="font-semibold">{user?.firstName}</span></h1>
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-row gap-2 h-52 bg-gray-50 p-2">
+          <div className="flex flex-col gap-1">
+            <div className="flex flex-row gap-1 bg-gray-500 w-full h-full">
+              <Card>
+                <CardHeader>
+                  <FileCode2 size={24} />
+                </CardHeader>
+              </Card>
+              <Card className="bg-gray-700">
+                2
+              </Card>
+            </div>
+          </div>
 
-            </CardHeader>
-            <CardContent>
-              <p>Card Content</p>
-            </CardContent>
-            <CardFooter>
-              <p>Card Footer</p>
-            </CardFooter>
-          </Card>
+          <div className="grow">
 
-
+          </div>
+        </div>
+        <div>
+          2
+        </div>
+        <div>
+          3
         </div>
       </div>
+    </div>
   );
 }

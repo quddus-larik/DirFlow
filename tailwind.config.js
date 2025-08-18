@@ -15,7 +15,8 @@ const config = {
   			],
   			mono: [
   				'var(--font-mono)'
-  			]
+  			],
+			poppins: ['Poppins','sans-serif'],
   		},
   		borderRadius: {
   			lg: 'var(--radius)',
