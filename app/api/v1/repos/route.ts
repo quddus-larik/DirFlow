@@ -2,45 +2,70 @@ import { auth, clerkClient } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  const { userId } = await auth(); // aSynchronous call
+  const { userId } = await auth();
   if (!userId) {
-    return NextResponse.json({ error: "You are Not Authenticated" }, { status: 401 });
+    return NextResponse.json(
+      { success: false, error: "You are not authenticated" },
+      { status: 401 }
+    );
   }
 
   try {
-    const client = await clerkClient();
+    // Get GitHub OAuth token for this user
+    const client = await clerkClient()
     const { data } = await client.users.getUserOauthAccessToken(
       userId,
-      "github"
+      "oauth_github" // ✅ sometimes provider key is "oauth_github" not just "github"
     );
 
     if (!data?.length) {
       return NextResponse.json(
-        { error: "No OAuth token found" },
+        { success: false, error: "No GitHub OAuth token found" },
         { status: 400 }
       );
     }
 
     const accessToken = data[0]?.token;
     if (!accessToken) {
-      return NextResponse.json({ error: "Token missing" }, { status: 400 });
+      return NextResponse.json(
+        { success: false, error: "Access token missing" },
+        { status: 400 }
+      );
     }
 
-    const response = await fetch("https://api.github.com/user/repos", {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        Accept: "application/vnd.github.v3+json"
-      },
-    });
+    // Get all public repositories but, also zaroorat hai private ki....
+    const response = await fetch(
+      "https://api.github.com/user/repos?per_page=100&sort=updated",
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          Accept: "application/vnd.github.v3+json",
+        },
+        // avoid kerta hoo caching issues se farakh Next.js
+        cache: "no-store",
+      }
+    );
 
     if (!response.ok) {
-      throw new Error(`GitHub API: ${response.status} ${response.statusText}`);
+      console.error("GitHub API error:", response.status, response.statusText);
+      return NextResponse.json(
+        { success: false, error: "Failed to fetch repositories from GitHub" },
+        { status: response.status }
+      );
     }
 
     const repos = await response.json();
-    return NextResponse.json({ repositories: repos });
+
+    return NextResponse.json({
+      success: true,
+      count: repos.length,
+      data: repos,
+    });
   } catch (err: any) {
-    console.error("Fetch error:", err);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    console.error("Server error fetching repos:", err);
+    return NextResponse.json(
+      { success: false, error: "Internal server error" },
+      { status: 500 }
+    );
   }
 }
