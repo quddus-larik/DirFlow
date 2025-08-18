@@ -1,5 +1,5 @@
 "use client";
-// /dashboard/[username]/repos
+
 import { useEffect, useState } from "react";
 import {
   Table,
@@ -10,114 +10,126 @@ import {
   TableCaption,
   TableHead,
 } from "@/components/ui/table";
-import { BugOff, ChartPie, Cross, PencilRuler, Search, X } from "lucide-react";
+import { BugOff, ChartPie, PencilRuler, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useUser } from "@clerk/nextjs";
 import { useToast } from "@/hooks/use-toast";
-import { ToastAction } from "@/components/ui/toast";
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip";
+import { Skeleton } from "@/components/ui/skeleton";
+
+// Define repo type for safety
+type Repo = {
+  id: number;
+  name: string;
+  private: boolean;
+  default_branch: string;
+  language: string | null;
+};
 
 function Page() {
-  const [repos, setRepos] = useState([]);
-  const [filteredRepos, setFilteredRepos] = useState([]);
+  const [repos, setRepos] = useState<Repo[]>([]);
+  const [filteredRepos, setFilteredRepos] = useState<Repo[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const { user, isLoaded, isSignedIn } = useUser();
-  const { toast } = useToast()
+  const { user } = useUser();
+  const { toast } = useToast();
 
+  // Fetch repos
   useEffect(() => {
     (async () => {
       try {
         const res = await fetch("/api/v1/repos");
-        if (!res.ok) {
-          toast({
-            title: "Content",
-            description: "Failed to get information",
-          })
-        }
-        if (!res.ok) throw new Error("Failed to fetch repos");
         const data = await res.json();
-        setRepos(data.repositories);
-        setFilteredRepos(data.repositories); // initial display
-      } catch (err) {
-        console.error(err);
+
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || "Failed to fetch repos");
+        }
+
+        setRepos(data.data);
+        setFilteredRepos(data.data);
+      } catch (err: any) {
+        setError(err.message);
+        toast({
+          title: "Error",
+          description: "Unable to fetch repositories. Please try again.",
+          variant: "destructive",
+        });
       } finally {
         setLoading(false);
       }
     })();
-  }, []);
+  }, [toast]);
 
-  // filter repos when search changes
+  // Search filter
   useEffect(() => {
     const lowerSearch = search.toLowerCase();
     setFilteredRepos(
-      repos.filter((repo) =>
-        repo.name.toLowerCase().includes(lowerSearch)
-      )
+      repos.filter((repo) => repo.name.toLowerCase().includes(lowerSearch))
     );
   }, [search, repos]);
 
-  if (loading) return <p>Getting Started...</p>;
-
-  async function fetchCommits(owner: string, repo: string) {
+  // Fetch commits handler
+  async function fetchCommits(owner: string | null | undefined, repo: string) {
+    if (!owner) return;
     try {
-      const response = await fetch('/api/v1/repos/commits', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          owner,
-          repo,
-          per_page: '30',
-          page: '1',
-        }),
+      const response = await fetch("/api/v1/repos/commits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ owner, repo, per_page: "30", page: "1" }),
       });
 
-      if (!response.ok) throw new Error('Failed to fetch commits');
-      if (!response.ok) {
-        toast({
-          title: "Can't Load",
-          description: "Failed to get information! try to reload page",
-        })
-      }
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Failed to fetch commits");
 
-      const { commits } = await response.json();
       toast({
-        title: "Selected",
-        description: "Working 100%",
-        
-      })
-      alert("new message " + JSON.stringify(commits));
+        title: "Commits Loaded",
+        description: `Fetched ${data.commits.length} commits for ${repo}`,
+      });
+      console.log(data.commits);
     } catch (error) {
-      console.error('Error fetching commits:', error);
-      throw error;
+      toast({
+        title: "Error",
+        description: "Could not fetch commits.",
+        variant: "destructive",
+      });
     }
   }
 
   return (
-    <div className="p-3">
-      <div className="m-1 my-4">
-        <h1 className="text-3xl">Your Repositories</h1>
-        <div className="flex flex-row items-center justify-between w-full p-1">
-          <p className="text-stone-600">
-            Manage all repositories from version control hostings.
-          </p>
-          <div className="flex items-center self-end w-full max-w-sm gap-2">
-            <Input
-              type="search"
-              placeholder="Search repo..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
+    <div className="p-6">
+      {/* Header */}
+      <div className="mb-6">
+        <h1 className="text-3xl font-semibold">Your Repositories</h1>
+        <p className="text-sm text-muted-foreground">
+          Manage repositories from your connected GitHub account.
+        </p>
+      </div>
+
+      {/* Search */}
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-2 w-full max-w-md">
+          <Search className="w-4 h-4 text-gray-400" />
+          <Input
+            type="search"
+            placeholder="Search repository..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
       </div>
+
+      {/* Table */}
       <Table>
-        <TableCaption>A list of your repositories.</TableCaption>
+        <TableCaption>List of your repositories</TableCaption>
         <TableHeader>
           <TableRow>
-            <TableHead>Repository</TableHead>
+            <TableHead>Name</TableHead>
             <TableHead>Visibility</TableHead>
             <TableHead>Branch</TableHead>
             <TableHead className="text-right">Language</TableHead>
@@ -125,36 +137,67 @@ function Page() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {filteredRepos.length > 0 ? (
+          {loading ? (
+            // Skeleton Loader
+            Array.from({ length: 5 }).map((_, i) => (
+              <TableRow key={i}>
+                <TableCell colSpan={5}>
+                  <Skeleton className="h-6 w-full" />
+                </TableCell>
+              </TableRow>
+            ))
+          ) : error ? (
+            <TableRow>
+              <TableCell colSpan={5} className="text-center text-red-500">
+                {error}
+              </TableCell>
+            </TableRow>
+          ) : filteredRepos.length > 0 ? (
             filteredRepos.map((itm) => (
               <TableRow key={itm.id}>
                 <TableCell className="font-medium">{itm.name}</TableCell>
-                <TableCell>{itm.private ? "private" : "public"}</TableCell>
+                <TableCell>{itm.private ? "Private" : "Public"}</TableCell>
                 <TableCell>{itm.default_branch}</TableCell>
                 <TableCell className="text-right">
-                  {itm.language ?? "null"}
+                  {itm.language ?? "—"}
                 </TableCell>
-                <TableCell className="text-right">
-                  <Button onClick={() => fetchCommits(user?.username, itm.name,)} variant="outline" size="icon">
-                    <PencilRuler />
-                  </Button>
-                  <Button variant="outline" size="icon" className="ml-1">
-                    <BugOff />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    color="20.5 90.2% 48.2%"
-                    size="icon"
-                    className="ml-1"
-                  >
-                    <ChartPie />
-                  </Button>
+                <TableCell className="text-right space-x-2">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        onClick={() => fetchCommits(user?.username, itm.name)}
+                        variant="outline"
+                        size="icon"
+                      >
+                        <PencilRuler className="w-4 h-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Fetch Commits</TooltipContent>
+                  </Tooltip>
+
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button variant="outline" size="icon">
+                        <BugOff className="w-4 h-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Scan Issues</TooltipContent>
+                  </Tooltip>
+
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button variant="outline" size="icon">
+                        <ChartPie className="w-4 h-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>View Insights</TooltipContent>
+                  </Tooltip>
                 </TableCell>
               </TableRow>
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={5} className="text-center">
+              <TableCell colSpan={5} className="text-center text-muted-foreground">
                 No repositories found
               </TableCell>
             </TableRow>
