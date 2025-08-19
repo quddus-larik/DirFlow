@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 export async function GET() {
   const { userId } = await auth();
-  if (!userId) {
+  if (!userId?.length) {
     return NextResponse.json(
       { success: false, error: "You are not authenticated" },
       { status: 401 }
