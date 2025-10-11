@@ -6,36 +6,64 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { FileCode2, AppWindow, Bug } from "lucide-react";
+import { FileCode2, AppWindow, Bug, GitCommitHorizontal, FolderGit2 } from "lucide-react";
 import { useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
 
 export default function Page() {
+  type UserStats = {
+    projects: number;
+    issues: number;
+    commits: number;
+  };
   const { user } = useUser();
-  const [UserData,setUserData] = useState({
+  const [UserData, setUserData] = useState<UserStats>({
     projects: 14,
-    Issuses: 1200,
-    Active_Repo: 32
+    issues: 1200,
+    commits: 32
   })
-  
 
-  // useEffect(() => {
-  //   (async () => {
-  //     try {
-  //       const res = await fetch("/api/v1/repos");
-  //       const data = await res.json();
 
-  //       if (!res.ok) {
-  //         throw new Error(data.error || "Failed to fetch repos");
-  //       }
+  useEffect(() => {
+  (async () => {
+    try {
+      const res = await fetch("/api/v1/repos");
+      const data = await res.json();
+      console.log("Repos response:", { status: res.status, data });
 
-  //       setUserData(data.repositories || []);
-  //     } catch (err: any) {
-  //     } finally {
+      const commitRes = await fetch("api/v1/repos/commits");
+      const commitData = await commitRes.json();
+      console.log("Commits response:", { status: commitRes.status, commitData });
 
-  //     }
-  //   })();
-  // }, []); // ✅ run only once on mount
+      if (!res.ok && !commitRes.ok) {
+        throw new Error(data.error || "Failed to fetch repos & commits");
+      }
+      console.log("Commit data:", commitData.data);
+
+      setUserData(prev => {
+        console.log("Updating state with:", {
+          projects: data.data.length + 1,
+          issues: data.data?.issues ?? 0,
+          commits: 0,
+        });
+        return {
+          ...prev,
+          projects: data.data.length + 1,
+          issues: data.data?.issues ?? 0,
+          commits: 0,
+        };
+      });
+    } catch (err: any) {
+      console.error("Error fetching repos:", err.message, err);
+    }
+  })();
+}, []);
+
+  const stats = [
+    { title: "Projects", value: UserData.projects, subtitle: "Active Repositories", icon: FolderGit2 },
+    { title: "Commits", value: UserData.commits, subtitle: "Total Counts", icon: GitCommitHorizontal },
+    { title: "Issues", value: UserData.issues, subtitle: "Open Tickets", icon: Bug },
+  ];
 
   return (
     <main className="w-full h-full p-6">
@@ -46,39 +74,19 @@ export default function Page() {
 
       {/* Full Grid Layout */}
       <div className="grid grid-cols-12 gap-6">
-        {/* Small Stats */}
-        <Card className="col-span-12 md:col-span-4 hover:shadow-md transition">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-lg">Projects</CardTitle>
-            <FileCode2 size={28} className="text-gray-600" />
-          </CardHeader>
-          <CardContent>
-            <p className="text-3xl font-semibold">{UserData.projects}</p>
-            <p className="text-sm text-gray-500">Active Repositories</p>
-          </CardContent>
-        </Card>
+        {stats.map((stat, i) => (
+          <Card key={i} className="col-span-12 md:col-span-4 hover:shadow-md transition">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-lg">{stat.title}</CardTitle>
+              <stat.icon size={28} className="text-gray-600" />
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-semibold">{stat.value}</p>
+              <p className="text-sm text-gray-500">{stat.subtitle}</p>
+            </CardContent>
+          </Card>
+        ))}
 
-        <Card className="col-span-12 md:col-span-4 hover:shadow-md transition">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-lg">Applications</CardTitle>
-            <AppWindow size={28} className="text-gray-600" />
-          </CardHeader>
-          <CardContent>
-            <p className="text-3xl font-semibold">{UserData.Active_Repo}</p>
-            <p className="text-sm text-gray-500">Deployed Apps</p>
-          </CardContent>
-        </Card>
-
-        <Card className="col-span-12 md:col-span-4 hover:shadow-md transition">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="text-lg">Issues</CardTitle>
-            <Bug size={28} className="text-gray-600" />
-          </CardHeader>
-          <CardContent>
-            <p className="text-3xl font-semibold">{UserData.Issuses}</p>
-            <p className="text-sm text-gray-500">Open Tickets</p>
-          </CardContent>
-        </Card>
 
         {/* Full-Width Analytics Section */}
         <Card className="col-span-12 hover:shadow-md transition">

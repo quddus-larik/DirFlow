@@ -2,7 +2,6 @@ import "@/styles/globals.css";
 import { Viewport } from "next";
 import clsx from "clsx";
 import { Providers } from "./providers";
-import { fontSans } from "@/config/fonts";
 import type { Metadata } from "next";
 
 // Clerk imports
@@ -33,10 +32,7 @@ export default function RootLayout({
       <html suppressHydrationWarning lang="en">
         <head />
         <body
-          className={clsx(
-            "min-h-screen text-foreground bg-background font-sans antialiased",
-            fontSans.variable
-          )}
+          className={clsx("min-h-screen text-foreground bg-background antialiased font-poppins")}
         >
           <Providers>
             <div>
