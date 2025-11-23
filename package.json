@@ -4,7 +4,7 @@
   "private": true,
   "description": "This is a template for creating applications using Next.js 14 (app directory) and HeroUI (v2).",
   "license": "ISC",
-  "author": "",
+  "author": "Abdul Quddus",
   "main": "next.config.js",
   "scripts": {
     "dev": "next dev --turbopack",
