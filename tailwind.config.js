@@ -13,9 +13,7 @@ const config = {
   			sans: [
   				'var(--font-sans)'
   			],
-  			mono: [
-  				'var(--font-mono)'
-  			],
+  			mono: ["Space Mono", 'monospace'],
 			poppins: ['Poppins','sans-serif'],
   		},
   		borderRadius: {
