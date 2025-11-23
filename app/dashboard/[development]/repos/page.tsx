@@ -191,11 +191,11 @@ function Page() {
 
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <Button variant="outline" size="icon">
+                      <Button variant="outline" size="icon" onClick={() => router.push(`/dashboard/${user?.username}/repos/explore?owner=${itm.owner}&repo=${itm.name}`)}>
                         <ChartPie className="w-4 h-4" />
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent>View Insights</TooltipContent>
+                    <TooltipContent>Explore Repo</TooltipContent>
                   </Tooltip>
                 </TableCell>
               </TableRow>
