@@ -17,7 +17,7 @@ export async function GET() {
   }
 
   const client = await clerkClient();
-  const { data } = await client.users.getUserOauthAccessToken(userId, "oauth_github");
+  const { data } = await client.users.getUserOauthAccessToken(userId as string, "oauth_github");
 
   if (!data?.length) {
     return Response.json({ error: "No OAuth token found" }, { status: 400 });
