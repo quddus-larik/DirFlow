@@ -1,57 +1,64 @@
 // app/api/repo-commits/route.ts
-import { auth, clerkClient } from '@clerk/nextjs/server';
-import { NextResponse } from 'next/server';
+import { NextResponse } from "next/server";
+import { getGitHubToken } from "@/lib/getGithubToken";
 
 export async function POST(request: Request) {
-  const { owner, repo, per_page = '30', page = '1' } = await request.json();
+  const { owner, repo, per_page = "30", page = "1" } = await request.json();
 
   if (!owner || !repo) {
-    return NextResponse.json({ error: 'Missing owner or repo in request body' }, { status: 400 });
+    return NextResponse.json(
+      { error: "Missing owner or repo in request body" },
+      { status: 400 }
+    );
   }
 
-  const { userId } = await auth(); // ASynchronous in v7
-  if (!userId) {
-    return NextResponse.json({ error: 'You are Not Authenticated' }, { status: 401 });
+  // Get reusable GitHub token
+  const tokenRes = await getGitHubToken();
+
+  if (!tokenRes.success) {
+    return NextResponse.json(
+      { error: tokenRes.error },
+      { status: tokenRes.status }
+    );
   }
+
+  const accessToken = tokenRes.token;
 
   try {
-    const client = await clerkClient();
-    const { data } = await client.users.getUserOauthAccessToken(userId, 'oauth_github');
+    const url = `https://api.github.com/repos/${owner}/${repo}/commits?per_page=${per_page}&page=${page}`;
 
-    if (!data?.length) {
-      return NextResponse.json({ error: 'No OAuth token found' }, { status: 400 });
-    }
-
-    const accessToken = data[0]?.token;
-    if (!accessToken) {
-      return NextResponse.json({ error: 'Token missing' }, { status: 400 });
-    }
-
-    const response = await fetch(
-      `https://api.github.com/repos/${owner}/${repo}/commits?per_page=${per_page}&page=${page}`,
-      {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          Accept: 'application/vnd.github.v3+json',
-        },
-      }
-    );
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        Accept: "application/vnd.github.v3+json",
+      },
+      cache: "no-store",
+    });
 
     if (!response.ok) {
-      throw new Error(`GitHub API: ${response.status} ${response.statusText}`);
+      return NextResponse.json(
+        {
+          error: `GitHub API error: ${response.status} ${response.statusText}`,
+        },
+        { status: response.status }
+      );
     }
 
     const commits = await response.json();
-    return NextResponse.json({
-      commits: commits.map((commit: any) => ({
-        sha: commit.sha,
-        message: commit.commit.message,
-        author: commit.commit.author.name,
-        date: commit.commit.author.date,
-      })),
-    });
+
+    const formatted = commits.map((commit: any) => ({
+      sha: commit.sha,
+      message: commit.commit?.message,
+      author: commit.commit?.author?.name,
+      date: commit.commit?.author?.date,
+    }));
+
+    return NextResponse.json({ success: true, commits: formatted });
   } catch (err: any) {
-    console.error('Fetch error:', err);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    console.error("Fetch error:", err);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
   }
 }
