@@ -30,7 +30,7 @@ export default function Page() {
       setError(null);
 
       try {
-        const res = await fetch(`/api/v1/repos/project?repo=${repoName}`);
+        const res = await fetch(`/api/v1/repos/project?repo=${repoName}`,{ cache: "force-cache" });
         const data = await res.json();
 
         if (!res.ok) {
@@ -59,7 +59,7 @@ export default function Page() {
       <div className="mb-6">
         <h1 className="text-3xl font-semibold flex items-center gap-2">
           {repoName}
-          <Badge>{repoData?.projectName}</Badge>
+          {repoData?.projectName? <Badge>{repoData.projectName}</Badge> : <TextShimmer duration={0.5}>Detecting Tech...</TextShimmer>}
         </h1>
         <p className="text-sm text-muted-foreground mt-2">
           Explore your repository <span className="font-medium">{repoName}</span> with ease of use.
