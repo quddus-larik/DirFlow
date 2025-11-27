@@ -3,20 +3,16 @@
 import * as React from "react";
 import {
   AudioWaveform,
-  BookOpen,
-  Bot,
   Command,
   Frame,
   GalleryVerticalEnd,
   Map,
   PieChart,
   Settings2,
-  SquareTerminal,
   LayoutGrid,
   DiamondPlus,
   ChartPie,
 } from "lucide-react";
-//Auths
 
 import { useUser } from "@clerk/nextjs";
 
@@ -31,6 +27,8 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar";
+
+
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {  
   const { user, isLoaded, isSignedIn } = useUser();
