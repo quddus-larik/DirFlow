@@ -23,8 +23,9 @@ export default function Page() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!repoName) return;
-
+    if(!repoName){
+      alert("not at proper path!");
+    } 
     const fetchRepoFiles = async () => {
       setLoading(true);
       setError(null);
@@ -59,7 +60,7 @@ export default function Page() {
       <div className="mb-6">
         <h1 className="text-3xl font-semibold flex items-center gap-2">
           {repoName}
-          {repoData?.projectName? <Badge>{repoData.projectName}</Badge> : <TextShimmer duration={0.5}>Detecting Tech...</TextShimmer>}
+          {repoData?.projectName? <Badge>{repoData.projectName}</Badge> : <TextShimmer duration={0.5} className="font-mono text-xs">Detecting Tech...</TextShimmer>}
         </h1>
         <p className="text-sm text-muted-foreground mt-2">
           Explore your repository <span className="font-medium">{repoName}</span> with ease of use.
@@ -82,7 +83,7 @@ export default function Page() {
       </div>
       <div>
         {loading && (
-          <div className="p-32 w-full rounded-lg bg-muted-foreground/10 grid place-content-center">
+          <div className="p-32 w-full rounded-lg bg-muted-foreground/10 grid place-content-center mt-2">
             <TextShimmer duration={0.6} className="font-mono text-sm font-bold">
               Finding the Repo Content...
             </TextShimmer>
