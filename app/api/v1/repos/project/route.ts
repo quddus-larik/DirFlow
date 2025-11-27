@@ -53,7 +53,7 @@ export async function GET(request: Request) {
     // Step 4: Detect project name
     const projectName = getProjectName(files, packageJson);
 
-    return NextResponse.json({ success: true, repo: repo.name, full_name: repo.full_name, projectName, files });
+    return NextResponse.json({ success: true, repo: repo.name, full_name: repo.full_name, description: repo.description ? repo.description : "none", projectName, files });
   } catch (err: any) {
     console.error(err);
     return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });
