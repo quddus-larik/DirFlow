@@ -40,14 +40,13 @@ export default function Page() {
       }
       console.log("Commit data:", commitData.data);
 
-      setUserData(prev => {
+      setUserData(()=> {
         console.log("Updating state with:", {
           projects: data.data.length + 1,
           issues: data.data?.issues ?? 0,
           commits: 0,
         });
         return {
-          ...prev,
           projects: data.data.length + 1,
           issues: data.data?.issues ?? 0,
           commits: 0,
