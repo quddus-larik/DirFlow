@@ -4,14 +4,22 @@ import { getProjectName } from "@/lib/getProjectName";
 
 async function fetchFiles(owner: string, repo: string, token: string, path = ""): Promise<string[]> {
   const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github.v3+json" },
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github.v3+json",
+    },
   });
+
   if (!res.ok) return [];
+
   const items = await res.json();
   let files: string[] = [];
+
   for (const item of items) {
     if (item.type === "file") files.push(item.path);
-    else if (item.type === "dir") files = files.concat(await fetchFiles(owner, repo, token, item.path));
+    else if (item.type === "dir") {
+      files = files.concat(await fetchFiles(owner, repo, token, item.path));
+    }
   }
   return files;
 }
@@ -19,43 +27,146 @@ async function fetchFiles(owner: string, repo: string, token: string, path = "")
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const repoName = searchParams.get("repo");
-  if (!repoName) return NextResponse.json({ success: false, error: "Missing 'repo' query parameter" }, { status: 400 });
+
+  if (!repoName) {
+    return NextResponse.json(
+      { success: false, error: "Missing 'repo' query parameter" },
+      { status: 400 }
+    );
+  }
 
   const tokenRes = await getGitHubToken();
-  if (!tokenRes.success) return NextResponse.json({ success: false, error: tokenRes.error }, { status: tokenRes.status });
+  if (!tokenRes.success) {
+    return NextResponse.json(
+      { success: false, error: tokenRes.error },
+      { status: tokenRes.status }
+    );
+  }
 
-  const accessToken = tokenRes.token as string;
+  const token = tokenRes.token as string;
 
   try {
-    // Step 1: Fetch user repos
+    // FInd the Repos
     const repoRes = await fetch("https://api.github.com/user/repos?per_page=100", {
-      headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/vnd.github.v3+json" },
+      headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
     });
+
     const repos = await repoRes.json();
     const repo = repos.find((r: any) => r.name === repoName);
-    if (!repo) return NextResponse.json({ success: false, error: `Repository '${repoName}' not found` }, { status: 404 });
 
-    // Step 2: Fetch all files
-    const files = await fetchFiles(repo.owner.login, repo.name, accessToken);
+    if (!repo) {
+      return NextResponse.json(
+        { success: false, error: "Repository not found" },
+        { status: 404 }
+      );
+    }
 
-    // Step 3: Fetch package.json if exists
+    const owner = repo.owner.login;
+
+    // Parallel fetch for speed
+    const [
+      files,
+      commitsRes,
+      prsRes,
+      branchesRes,
+      issuesRes,
+    ] = await Promise.all([
+      fetchFiles(owner, repo.name, token),
+      fetch('/api/v1/repos/commits', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ owner, repoName }),
+      }),
+      fetch(`https://api.github.com/repos/${owner}/${repo.name}/pulls?state=all&per_page=30`, {
+        headers: { Authorization: `Bearer ${token}` },
+      }),
+      fetch(`https://api.github.com/repos/${owner}/${repo.name}/branches`, {
+        headers: { Authorization: `Bearer ${token}` },
+      }),
+      fetch(`https://api.github.com/repos/${owner}/${repo.name}/issues?state=all&per_page=30`, {
+        headers: { Authorization: `Bearer ${token}` },
+      }),
+    ]);
+
+    const commits = (await commitsRes.json()).map((c: any) => ({
+      sha: c.sha,
+      message: c.commit.message,
+      author: c.commit.author?.name,
+      date: c.commit.author?.date,
+    }));
+
+    const pullRequests = (await prsRes.json()).map((pr: any) => ({
+      id: pr.id,
+      title: pr.title,
+      state: pr.state,
+      author: pr.user.login,
+      created_at: pr.created_at,
+    }));
+
+    const branches = (await branchesRes.json()).map((b: any) => ({
+      name: b.name,
+      sha: b.commit.sha,
+    }));
+
+    const issues = (await issuesRes.json())
+      .filter((i: any) => !i.pull_request)
+      .map((i: any) => ({
+        id: i.id,
+        title: i.title,
+        state: i.state,
+        author: i.user.login,
+        created_at: i.created_at,
+      }));
+
+    /** 3️⃣ package.json → project name */
     let packageJson: any;
     if (files.includes("package.json")) {
-      const res = await fetch(`https://api.github.com/repos/${repo.owner.login}/${repo.name}/contents/package.json`, {
-        headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/vnd.github.v3.raw" },
-      });
-      if (res.ok) {
-        try { packageJson = JSON.parse(await res.text()); } catch {}
+      const pkgRes = await fetch(
+        `https://api.github.com/repos/${owner}/${repo.name}/contents/package.json`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/vnd.github.v3.raw",
+          },
+        }
+      );
+      if (pkgRes.ok) {
+        try {
+          packageJson = JSON.parse(await pkgRes.text());
+        } catch {}
       }
     }
 
-    // Step 4: Detect project name
     const projectName = getProjectName(files, packageJson);
 
-    return NextResponse.json({ success: true, repo: repo.name, full_name: repo.full_name, description: repo.description ? repo.description : "none", projectName, files });
-  } catch (err: any) {
+    // API Final response
+    return NextResponse.json({
+      success: true,
+      repo: {
+        name: repo.name,
+        full_name: repo.full_name,
+        description: repo.description ?? "none",
+        visibility: repo.private ? "private" : "public",
+        default_branch: repo.default_branch,
+        stars: repo.stargazers_count,
+        forks: repo.forks_count,
+        open_issues: repo.open_issues_count,
+        language: repo.language,
+      },
+      projectName,
+      files,
+      commits,
+      pullRequests,
+      branches,
+      issues,
+    });
+
+  } catch (err) {
     console.error(err);
-    return NextResponse.json({ success: false, error: "Internal server error" }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: "Internal server error" },
+      { status: 500 }
+    );
   }
 }
