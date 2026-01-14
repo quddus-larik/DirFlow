@@ -3,17 +3,28 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TextShimmer } from "@/components/ui/text-shimmer";
-import { Bug,  FileWarning, FolderGit2, GitCommitHorizontal,  LibraryBig, LibrarySquare, } from "lucide-react";
+import {
+  Bug,
+  FolderGit2,
+  GitCommitHorizontal,
+  GitBranch,
+} from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { title } from "process";
 import { useEffect, useState } from "react";
+
+interface RepoStats {
+  commits: number;
+  pullRequests: number;
+  issues: number;
+  branches: number;
+}
 
 interface RepoData {
   repo: string;
   full_name: string;
   description: string;
   projectName: string;
-  files?: string[]; // mark files as optional
+  stats: RepoStats;
 }
 
 export default function Page() {
@@ -21,111 +32,107 @@ export default function Page() {
   const repoName = searchParams.get("repo");
 
   const [repoData, setRepoData] = useState<RepoData | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!repoName) {
-      alert("not at proper path!");
-    }
-    const fetchRepoFiles = async () => {
-      setLoading(true);
-      setError(null);
+    if (!repoName) return;
 
+    const fetchRepo = async () => {
       try {
-        const res = await fetch(`/api/v1/repos/project?repo=${repoName}`, { cache: "force-cache" });
-        const data = await res.json();
+        const res = await fetch(`/api/v1/repos/project?repo=${repoName}`, {
+          cache: "force-cache",
+        });
 
-        if (!res.ok) {
-          setError(data.error || "Failed to fetch repo");
-        } else {
-          setRepoData(data);
-        }
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to load repo");
+
+        setRepoData(data);
       } catch (err: any) {
-        setError(err.message || "Internal error");
+        setError(err.message);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchRepoFiles();
+    fetchRepo();
   }, [repoName]);
 
-  const stats = [
-    { title: "Commits", value: 12, subtitle: "Active Repositories", icon: FolderGit2 },
-    { title: "Pull Request", value: 17, subtitle: "Total Counts", icon: GitCommitHorizontal },
-    { title: "Issues", value: 214, subtitle: "Open Tickets", icon: Bug },
-  ];
+  if (loading) {
+    return (
+      <div className="p-24 grid place-content-center">
+        <TextShimmer className="font-mono text-sm">
+          Loading repository insights...
+        </TextShimmer>
+      </div>
+    );
+  }
 
-  const details = [
-    { title: "Dependencies", items: [], subtitle: "Libraries and Utilities", icon: LibraryBig, value: 129 },
-    { title: "Old Dependencies", items: [], subtitle: "Old Version Libraries", icon: LibrarySquare, value: 34 },
-    { title: "Velnurebilities", items: [], subtitle: "Secret Files or Codes", icon: FileWarning, value: "$3,009" }
-  ]
+  if (error) {
+    return <p className="p-6 text-red-500">{error}</p>;
+  }
+
+  if (!repoData) return null;
+
+  const stats = [
+    {
+      title: "Commits",
+      value: repoData.stats.commits || 0,
+      subtitle: "Total Commits",
+      icon: GitCommitHorizontal,
+    },
+    {
+      title: "Pull Requests",
+      value: repoData.stats.pullRequests || 0,
+      subtitle: "Opened PRs",
+      icon: FolderGit2,
+    },
+    {
+      title: "Issues",
+      value: repoData.stats.issues || 0,
+      subtitle: "Open Issues",
+      icon: Bug,
+    },
+    {
+      title: "Branches",
+      value: repoData.stats.branches || 0,
+      subtitle: "Active Branches",
+      icon: GitBranch,
+    },
+  ];
 
   return (
     <div className="p-6">
+      {/* Header */}
       <div className="mb-6">
         <h1 className="text-3xl font-semibold flex items-center gap-2">
-          {repoName}
-          {repoData?.projectName ? <Badge>{repoData.projectName}</Badge> : <TextShimmer duration={0.5} className="font-mono text-xs">Detecting Tech...</TextShimmer>}
+          {repoData.repo}
+          <Badge variant="secondary">{repoData.projectName}</Badge>
         </h1>
         <p className="text-sm text-muted-foreground mt-2">
-          {repoData?.description}
+          {repoData.description || "No description provided."}
         </p>
       </div>
 
+      {/* Stats */}
       <div className="grid grid-cols-12 gap-6">
-        {/* Section 1: Stats Cards */}
         {stats.map((stat, i) => (
-          // These cards span 4 columns on medium screens and up, 12 columns on mobile
-          <Card key={`stat-${i}`} className="col-span-12 md:col-span-4 hover:shadow-md transition">
+          <Card
+            key={i}
+            className="col-span-12 md:col-span-3 hover:shadow-md transition"
+          >
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-lg">{stat.title}</CardTitle>
-              <stat.icon size={28} className="text-gray-600" />
+              <CardTitle className="text-base">{stat.title}</CardTitle>
+              <stat.icon size={26} className="text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-semibold">{stat.value}</p>
-              <p className="text-sm text-gray-500">{stat.subtitle}</p>
+              <p className="text-3xl font-bold">{stat.value}</p>
+              <p className="text-sm text-muted-foreground">
+                {stat.subtitle}
+              </p>
             </CardContent>
           </Card>
         ))}
-
-        <p className="mt-1 text-xl font-bold col-span-12">Internals Deps</p>
-
-        {/* Section 2: Details Cards */}
-        {details.map((stat, i) => (
-          <Card key={`detail-${i}`} className="col-span-12 md:col-span-4 hover:shadow-md transition">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="text-lg">{stat.title}</CardTitle>
-              <stat.icon size={28} className="text-gray-600" />
-            </CardHeader>
-            <CardContent>
-              <p className="text-3xl font-semibold">{stat?.value}</p>
-              <p className="text-sm text-gray-500">{stat?.subtitle}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <div>
-        {loading && (
-          <div className="p-32 w-full rounded-lg bg-muted-foreground/10 grid place-content-center mt-2">
-            <TextShimmer duration={0.6} className="font-mono text-sm font-bold">
-              Finding the Repo Content...
-            </TextShimmer>
-          </div>
-        )}
-        {error && <p className="text-red-500">{error}</p>}
-        {/* {repoData?.files?.length ? (
-          <ul className="mt-4 list-disc list-inside">
-            {repoData.files.map((file) => (
-              <li key={file}>{file}</li>
-            ))}
-          </ul>
-        ) : (
-          !loading && <p>No files found in this repository.</p>
-        )} */}
       </div>
     </div>
   );
