@@ -32,7 +32,7 @@ export async function POST(request: Request) {
         Authorization: `Bearer ${accessToken}`,
         Accept: "application/vnd.github.v3+json",
       },
-      cache: "no-store",
+      cache: "force-cache",
     });
 
     if (!response.ok) {
