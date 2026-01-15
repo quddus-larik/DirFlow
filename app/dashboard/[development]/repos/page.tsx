@@ -10,7 +10,7 @@ import {
   TableCaption,
   TableHead,
 } from "@/components/ui/table";
-import { BugOff, ChartPie, PencilRuler, Search } from "lucide-react";
+import { ArrowUpRight, BugOff, PencilRuler, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useUser } from "@clerk/nextjs";
@@ -192,7 +192,7 @@ function Page() {
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Button variant="outline" size="icon" onClick={() => router.push(`/dashboard/${user?.username}/repos/explore?owner=${user?.username}&repo=${itm.name}`)}>
-                        <ChartPie className="w-4 h-4" />
+                        <ArrowUpRight className="w-4 h-4" />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>Explore Repo</TooltipContent>
