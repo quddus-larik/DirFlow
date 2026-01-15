@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TextShimmer } from "@/components/ui/text-shimmer";
 import {
@@ -8,6 +9,7 @@ import {
   FolderGit2,
   GitCommitHorizontal,
   GitBranch,
+  ArrowUpRight,
 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -19,13 +21,39 @@ interface RepoStats {
   branches: number;
 }
 
-interface RepoData {
-  repo: string;
+interface RepoMeta {
+  name: string;
   full_name: string;
   description: string;
-  projectName: string;
-  stats: RepoStats;
+  visibility: string;
+  default_branch: string;
+  stars: number;
+  forks: number;
+  open_issues: number;
+  language: string;
 }
+
+interface Commit {
+  sha: string;
+  message: string;
+  author: string;
+  date: string;
+}
+
+interface RepoData {
+  success: boolean;
+  repo: RepoMeta;
+  projectName: string;
+  files: string[];
+  commits: {
+    length: number;
+    data: Commit[];
+  };
+  pullRequests: any[];
+  branches: any[];
+  issues: any[];
+}
+
 
 export default function Page() {
   const searchParams = useSearchParams();
@@ -41,7 +69,7 @@ export default function Page() {
     const fetchRepo = async () => {
       try {
         const res = await fetch(`/api/v1/repos/project?repo=${repoName}`, {
-          cache: "force-cache",
+          cache: "no-store",
         });
 
         const data = await res.json();
@@ -77,25 +105,25 @@ export default function Page() {
   const stats = [
     {
       title: "Commits",
-      value: repoData.stats.commits || 0,
+      value: repoData.commits.length ?? 0 ,
       subtitle: "Total Commits",
       icon: GitCommitHorizontal,
     },
     {
       title: "Pull Requests",
-      value: repoData.stats.pullRequests || 0,
+      value: repoData.pullRequests.length ?? 0,
       subtitle: "Opened PRs",
       icon: FolderGit2,
     },
     {
       title: "Issues",
-      value: repoData.stats.issues || 0,
+      value: repoData.issues.length ?? 0,
       subtitle: "Open Issues",
       icon: Bug,
     },
     {
       title: "Branches",
-      value: repoData.stats.branches || 0,
+      value: repoData.branches.length ?? 0,
       subtitle: "Active Branches",
       icon: GitBranch,
     },
@@ -106,11 +134,11 @@ export default function Page() {
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-3xl font-semibold flex items-center gap-2">
-          {repoData.repo}
+          {repoData.repo.name}
           <Badge variant="secondary">{repoData.projectName}</Badge>
         </h1>
         <p className="text-sm text-muted-foreground mt-2">
-          {repoData.description || "No description provided."}
+          {repoData.repo.description || "No description provided."}
         </p>
       </div>
 
@@ -133,6 +161,24 @@ export default function Page() {
             </CardContent>
           </Card>
         ))}
+      </div>
+      <div className="grid grid-cols-1 grid-rows-1 mt-4">
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-base">Code Insights</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="w-full shadow border h-auto bg-muted/40 rounded-sm flex justify-between items-center p-2">
+                <div className="h-full">
+                  <p className="text-sm">Created a SRS</p>
+                  <Badge>4c673e3</Badge>
+                </div>
+                <p className="text-muted-foreground text-xs">refractor API design</p>
+                <Button size={"icon"}><ArrowUpRight/></Button>
+              </div>
+            </CardContent>
+
+        </Card>
       </div>
     </div>
   );
