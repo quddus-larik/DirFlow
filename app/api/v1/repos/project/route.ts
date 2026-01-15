@@ -2,13 +2,21 @@ import { NextResponse } from "next/server";
 import { getGitHubToken } from "@/lib/getGithubToken";
 import { getProjectName } from "@/lib/getProjectName";
 
-async function fetchFiles(owner: string, repo: string, token: string, path = ""): Promise<string[]> {
-  const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/vnd.github.v3+json",
-    },
-  });
+async function fetchFiles(
+  owner: string,
+  repo: string,
+  token: string,
+  path = ""
+): Promise<string[]> {
+  const res = await fetch(
+    `https://api.github.com/repos/${owner}/${repo}/contents/${path}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github.v3+json",
+      },
+    }
+  );
 
   if (!res.ok) return [];
 
@@ -47,10 +55,13 @@ export async function GET(request: Request) {
 
   try {
     // FInd the Repos
-    const repoRes = await fetch("https://api.github.com/user/repos?per_page=100", {
-      headers: { Authorization: `Bearer ${token}` },
-      cache: "no-store",
-    });
+    const repoRes = await fetch(
+      "https://api.github.com/user/repos?per_page=100",
+      {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      }
+    );
 
     const repos = await repoRes.json();
     const repo = repos.find((r: any) => r.name === repoName);
@@ -65,36 +76,42 @@ export async function GET(request: Request) {
     const owner = repo.owner.login;
 
     // Parallel fetch for speed
-    const [
-      files,
-      commitsRes,
-      prsRes,
-      branchesRes,
-      issuesRes,
-    ] = await Promise.all([
-      fetchFiles(owner, repo.name, token),
-      fetch('/api/v1/repos/commits', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ owner, repoName }),
-      }),
-      fetch(`https://api.github.com/repos/${owner}/${repo.name}/pulls?state=all&per_page=30`, {
-        headers: { Authorization: `Bearer ${token}` },
-      }),
-      fetch(`https://api.github.com/repos/${owner}/${repo.name}/branches`, {
-        headers: { Authorization: `Bearer ${token}` },
-      }),
-      fetch(`https://api.github.com/repos/${owner}/${repo.name}/issues?state=all&per_page=30`, {
-        headers: { Authorization: `Bearer ${token}` },
-      }),
-    ]);
+    const [files, commitsRes, prsRes, branchesRes, issuesRes] =
+      await Promise.all([
+        fetchFiles(owner, repo.name, token),
+        fetch(
+          `https://api.github.com/repos/${owner}/${repo.name}/commits?per_page=30`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        ),
+        fetch(
+          `https://api.github.com/repos/${owner}/${repo.name}/pulls?state=all&per_page=30`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        ),
+        fetch(`https://api.github.com/repos/${owner}/${repo.name}/branches`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        fetch(
+          `https://api.github.com/repos/${owner}/${repo.name}/issues?state=all&per_page=30`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        ),
+      ]);
 
-    const commits = (await commitsRes.json()).map((c: any) => ({
-      sha: c.sha,
-      message: c.commit.message,
-      author: c.commit.author?.name,
-      date: c.commit.author?.date,
-    }));
+    const commitsJson = await commitsRes.json();
+
+    const commits = Array.isArray(commitsJson)
+      ? commitsJson.map((c: any) => ({
+          sha: c.sha,
+          message: c.commit?.message ?? "",
+          author: c.commit?.author?.name ?? "unknown",
+          date: c.commit?.author?.date ?? null,
+        }))
+      : [];
 
     const pullRequests = (await prsRes.json()).map((pr: any) => ({
       id: pr.id,
@@ -140,7 +157,7 @@ export async function GET(request: Request) {
 
     const projectName = getProjectName(files, packageJson);
 
-    // API Final response
+    // Final response
     return NextResponse.json({
       success: true,
       repo: {
@@ -156,12 +173,11 @@ export async function GET(request: Request) {
       },
       projectName,
       files,
-      commits,
-      pullRequests,
-      branches,
-      issues,
+      commits: { length: commits.length ?? 0, data: commits },
+      pullRequests: { data: pullRequests, length: pullRequests.length },
+      branches: { data: branches, length: branches.length },
+      issues: { data: issues, length: issues.length },
     });
-
   } catch (err) {
     console.error(err);
     return NextResponse.json(
