@@ -1,0 +1,148 @@
+{
+  "metadata": {
+    "skill_name": "dirflow",
+    "skill_path": "D:\\QUDDUS\\DEVELOPMENT\\Productions\\DirFlow\\skills\\dirflow",
+    "executor_model": "Gemini Helium (High)",
+    "analyzer_model": "Gemini Helium (High)",
+    "timestamp": "2026-12-24T10:22:00Z",
+    "evals_run": [1, 2, 3],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": 1,
+      "eval_name": "nextjs-app-feature-conflict",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": null,
+        "tokens": null,
+        "errors": 0
+      },
+      "notes": [
+        "Ran inspect-structure.mjs and loaded nextjs.md + architecture-patterns.md.",
+        "Explicitly paused for confirmation with Option A vs Option B before deviating from src/features/*/api/.",
+        "Flagged route group (/billing/invoices vs /invoices) and kebab-case component filename."
+      ]
+    },
+    {
+      "eval_id": 1,
+      "eval_name": "nextjs-app-feature-conflict",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": null,
+        "tokens": null,
+        "errors": 0
+      },
+      "notes": [
+        "Flagged the src/services/billing.ts conflict accurately and avoided creating src/services/.",
+        "Did not pause to request confirmation — unilaterally marked Option A as 'Implemented Here'."
+      ]
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "nestjs-module-endpoint",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": null,
+        "tokens": null,
+        "errors": 0
+      },
+      "notes": [
+        "Exact match to src/users/ conventions and AppModule registration."
+      ]
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "nestjs-module-endpoint",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": null,
+        "tokens": null,
+        "errors": 0
+      },
+      "notes": [
+        "Clean baseline pass; NestJS module conventions are already well-known on simple repos."
+      ]
+    },
+    {
+      "eval_id": 3,
+      "eval_name": "astro-v5-collection-island",
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": null,
+        "tokens": null,
+        "errors": 0
+      },
+      "notes": [
+        "Matched BaseLayout.astro interface Props style and did not invent an extra CSS file or barrel."
+      ]
+    },
+    {
+      "eval_id": 3,
+      "eval_name": "astro-v5-collection-island",
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": null,
+        "tokens": null,
+        "errors": 0
+      },
+      "notes": [
+        "Passed all assertions, but introduced an unrequested src/components/ChangelogFilter.css stylesheet and entry.rendered?.html usage."
+      ]
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": { "mean": 1.0, "stddev": 0.0, "min": 1.0, "max": 1.0 },
+      "time_seconds": { "mean": null, "stddev": null, "min": null, "max": null },
+      "tokens": { "mean": null, "stddev": null, "min": null, "max": null }
+    },
+    "without_skill": {
+      "pass_rate": { "mean": 0.93, "stddev": 0.12, "min": 0.8, "max": 1.0 },
+      "time_seconds": { "mean": null, "stddev": null, "min": null, "max": null },
+      "tokens": { "mean": null, "stddev": null, "min": null, "max": null }
+    },
+    "delta": {
+      "pass_rate": "+0.07",
+      "time_seconds": "n/a",
+      "tokens": "n/a"
+    }
+  },
+  "notes": [
+    "With-skill achieved 15/15 (100%) vs baseline 14/15 (93.3%).",
+    "Eval 1 showed the clearest behavioral value: dirflow paused and asked for explicit confirmation with Option A vs Option B before overriding a conflicting user path.",
+    "Eval 3 showed a qualitative advantage: dirflow stayed minimal (no unrequested CSS file, matched interface Props convention).",
+    "Eval 2 (clean NestJS module) was non-discriminating at 5/5 for both — future eval iterations should test harder cases such as hybrid Next.js App+Pages repos, FSD downward import rules, monorepo workspace boundaries, and empty-repo bootstrapping.",
+    "Token counts and duration_ms were not exposed in subagent completion notifications, and Python was unavailable locally to run eval-viewer/generate_review.py."
+  ]
+}

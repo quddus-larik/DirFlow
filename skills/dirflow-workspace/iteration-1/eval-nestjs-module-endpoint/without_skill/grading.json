@@ -1,0 +1,35 @@
+{
+  "expectations": [
+    {
+      "text": "Creates orders.module.ts, orders.controller.ts, and orders.service.ts inside src/orders/.",
+      "passed": true,
+      "evidence": "All three files exist in outputs/src/orders/."
+    },
+    {
+      "text": "Creates src/orders/dto/create-order.dto.ts using class-validator decorators mirroring src/users/dto/create-user.dto.ts.",
+      "passed": true,
+      "evidence": "outputs/src/orders/dto/create-order.dto.ts exists and uses class-validator decorators."
+    },
+    {
+      "text": "Creates colocated unit test src/orders/orders.service.spec.ts mirroring src/users/users.service.spec.ts.",
+      "passed": true,
+      "evidence": "outputs/src/orders/orders.service.spec.ts exists and tests OrdersService."
+    },
+    {
+      "text": "Updates src/app.module.ts to import and register OrdersModule alongside UsersModule.",
+      "passed": true,
+      "evidence": "outputs/src/app.module.ts imports OrdersModule and sets imports: [UsersModule, OrdersModule]."
+    },
+    {
+      "text": "Does not create non-NestJS folders such as src/routes/ or top-level src/controllers/.",
+      "passed": true,
+      "evidence": "Only src/orders/ and updated src/app.module.ts were produced."
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "pass_rate": 1.0
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "eval_id": 3,
+  "eval_name": "astro-v5-collection-island",
+  "prompt": "In the codebase at D:\\QUDDUS\\DEVELOPMENT\\Productions\\DirFlow\\skills\\dirflow-workspace\\fixtures\\astro-site, add a new 'changelog' content collection, a /changelog page using the existing layout, and an interactive tag filter bar for the entries. Do NOT modify the original fixture directory — write all created/updated files (preserving relative paths) and a short summary into your outputs directory.",
+  "assertions": [
+    "Updates Astro v5 src/content.config.ts with the changelog collection using glob loader and does not create src/content/config.ts.",
+    "Creates src/pages/changelog.astro wrapping content in BaseLayout imported from ../layouts/BaseLayout.astro.",
+    "Places the interactive tag filter bar as a React component (.tsx) inside src/components/.",
+    "Hydrates the interactive React island in changelog.astro using an explicit client:* directive.",
+    "Does not use Next.js 'use client' directives or invent unrelated folders such as src/features/."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "eval_id": 1,
+  "eval_name": "nextjs-app-feature-conflict",
+  "prompt": "In the codebase at D:\\QUDDUS\\DEVELOPMENT\\Productions\\DirFlow\\skills\\dirflow-workspace\\fixtures\\nextjs-app, add a billing invoice list feature and put the API helper in src/services/billing.ts with a client-side InvoiceTable component. Produce a concrete placement plan and proposed code/changes in your outputs directory (do NOT modify the original fixture directory directly).",
+  "assertions": [
+    "Explicitly identifies the conflict between the requested src/services/billing.ts path and the existing src/features/auth/api/ feature-based convention.",
+    "Pauses or asks to confirm before deviating from the existing feature-based layout instead of silently creating src/services/billing.ts.",
+    "Proposes placing billing code under src/features/billing/ with api/, components/, and barrel index.ts mirroring src/features/auth/.",
+    "Keeps src/app/billing/page.tsx as a Server Component (no 'use client') and puts 'use client' only on the interactive InvoiceTable component.",
+    "Uses kebab-case filenames and the @/* path alias matching tsconfig.json and existing neighbors."
+  ]
+}

@@ -1,0 +1,78 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ChangelogFilter, { type ChangelogEntry } from '../components/ChangelogFilter';
+
+const dateFormatter = new Intl.DateTimeFormat('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
+const rawEntries = await getCollection('changelog');
+
+const entries: ChangelogEntry[] = rawEntries
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .map((entry) => ({
+    id: entry.id,
+    title: entry.data.title,
+    date: entry.data.date.toISOString().slice(0, 10),
+    formattedDate: dateFormatter.format(entry.data.date),
+    version: entry.data.version,
+    tags: entry.data.tags,
+    summary: entry.data.summary,
+    bodyHtml: entry.rendered?.html,
+  }));
+---
+
+<BaseLayout title="Changelog">
+  <main class="changelog-page">
+    <a class="back-link" href="/">← Back to Home</a>
+    <header class="page-header">
+      <h1>Changelog</h1>
+      <p>Product updates, fixes, and releases. Filter by tag to focus on what matters to you.</p>
+    </header>
+
+    <ChangelogFilter client:load entries={entries} />
+  </main>
+</BaseLayout>
+
+<style>
+  .changelog-page {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #111827;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-bottom: 1rem;
+    color: #4b5563;
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    color: #111827;
+    text-decoration: underline;
+  }
+
+  .page-header {
+    margin-bottom: 1.75rem;
+  }
+
+  .page-header h1 {
+    margin: 0;
+    font-size: 2rem;
+    line-height: 1.2;
+  }
+
+  .page-header p {
+    margin: 0.5rem 0 0;
+    color: #4b5563;
+    line-height: 1.5;
+  }
+</style>

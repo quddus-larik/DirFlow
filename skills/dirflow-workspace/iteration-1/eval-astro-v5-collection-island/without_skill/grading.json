@@ -1,0 +1,35 @@
+{
+  "expectations": [
+    {
+      "text": "Updates Astro v5 src/content.config.ts with the changelog collection using glob loader and does not create src/content/config.ts.",
+      "passed": true,
+      "evidence": "outputs/src/content.config.ts defines blog and changelog with glob({ pattern: '**/*.md', base: './src/content/changelog' }); no src/content/config.ts created."
+    },
+    {
+      "text": "Creates src/pages/changelog.astro wrapping content in BaseLayout imported from ../layouts/BaseLayout.astro.",
+      "passed": true,
+      "evidence": "outputs/src/pages/changelog.astro imports BaseLayout from '../layouts/BaseLayout.astro'."
+    },
+    {
+      "text": "Places the interactive tag filter bar as a React component (.tsx) inside src/components/.",
+      "passed": true,
+      "evidence": "outputs/src/components/ChangelogFilter.tsx exists (also added an unrequested ChangelogFilter.css stylesheet)."
+    },
+    {
+      "text": "Hydrates the interactive React island in changelog.astro using an explicit client:* directive.",
+      "passed": true,
+      "evidence": "Programmatic check confirmed client:load directive in src/pages/changelog.astro."
+    },
+    {
+      "text": "Does not use Next.js 'use client' directives or invent unrelated folders such as src/features/.",
+      "passed": true,
+      "evidence": "Programmatic check confirmed no 'use client' directive and no src/features/ folder."
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "pass_rate": 1.0
+  }
+}

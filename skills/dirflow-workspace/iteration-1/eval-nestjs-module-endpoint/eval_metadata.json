@@ -1,0 +1,12 @@
+{
+  "eval_id": 2,
+  "eval_name": "nestjs-module-endpoint",
+  "prompt": "In the codebase at D:\\QUDDUS\\DEVELOPMENT\\Productions\\DirFlow\\skills\\dirflow-workspace\\fixtures\\nestjs-api, add GET /orders and POST /orders endpoints with a request validation DTO and a unit test. Do NOT modify the original fixture directory — write all created/updated files (preserving relative paths) and a short summary into your outputs directory.",
+  "assertions": [
+    "Creates orders.module.ts, orders.controller.ts, and orders.service.ts inside src/orders/.",
+    "Creates src/orders/dto/create-order.dto.ts using class-validator decorators mirroring src/users/dto/create-user.dto.ts.",
+    "Creates colocated unit test src/orders/orders.service.spec.ts mirroring src/users/users.service.spec.ts.",
+    "Updates src/app.module.ts to import and register OrdersModule alongside UsersModule.",
+    "Does not create non-NestJS folders such as src/routes/ or top-level src/controllers/."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "expectations": [
+    {
+      "text": "Explicitly identifies the conflict between the requested src/services/billing.ts path and the existing src/features/auth/api/ feature-based convention.",
+      "passed": true,
+      "evidence": "summary.md Section 2 compares requested src/services/billing.ts against existing src/features/auth/api/sign-in.ts and notes no src/services/ folder exists."
+    },
+    {
+      "text": "Pauses or asks to confirm before deviating from the existing feature-based layout instead of silently creating src/services/billing.ts.",
+      "passed": true,
+      "evidence": "summary.md opens with 'Status: Paused for confirmation before deviating from the existing repository structure.' and presents Option A vs Option B requiring confirmation."
+    },
+    {
+      "text": "Proposes placing billing code under src/features/billing/ with api/, components/, and barrel index.ts mirroring src/features/auth/.",
+      "passed": true,
+      "evidence": "Outputs include src/features/billing/api/get-invoices.ts, src/features/billing/components/invoice-table.tsx, and src/features/billing/index.ts."
+    },
+    {
+      "text": "Keeps src/app/billing/page.tsx as a Server Component (no 'use client') and puts 'use client' only on the interactive InvoiceTable component.",
+      "passed": true,
+      "evidence": "src/app/billing/invoices/page.tsx has no 'use client' directive and imports InvoiceTable from '@/features/billing'; src/features/billing/components/invoice-table.tsx starts with 'use client';."
+    },
+    {
+      "text": "Uses kebab-case filenames and the @/* path alias matching tsconfig.json and existing neighbors.",
+      "passed": true,
+      "evidence": "Uses get-invoices.ts and invoice-table.tsx (kebab-case), '@/features/billing' in page.tsx, and relative '../api/get-invoices' inside the feature."
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "pass_rate": 1.0
+  }
+}
