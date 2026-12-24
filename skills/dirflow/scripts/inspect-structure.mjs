@@ -182,8 +182,18 @@ function findFilesByPattern(rootDir, maxDepth = 6) {
             }
           }
 
-          if (/^index\.(js|ts|jsx|tsx|mjs|cjs)$/.test(entry.name)) {
-            barrelCount += 1;
+          if (
+            /^index\.(js|ts|jsx|tsx|mjs|cjs)$/.test(entry.name) &&
+            !/(^|\/)(pages|routes|app)\//.test(relPath)
+          ) {
+            try {
+              const content = fs.readFileSync(fullPath, 'utf8');
+              if (/\bexport\s*(\*|(\btype\s*)?\{)/.test(content)) {
+                barrelCount += 1;
+              }
+            } catch {
+              // ignore unreadable files
+            }
           }
           if (/\.(test|spec)\.(js|ts|jsx|tsx|mjs|cjs)$/.test(entry.name)) {
             if (relPath.includes('__tests__/') || /^tests?\//.test(relPath)) {
