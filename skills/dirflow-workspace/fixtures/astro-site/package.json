@@ -1,0 +1,11 @@
+{
+  "name": "acme-astro-site",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "astro": "^5.1.0",
+    "@astrojs/react": "^4.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
