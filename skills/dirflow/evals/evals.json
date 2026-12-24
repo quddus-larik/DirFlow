@@ -1,0 +1,47 @@
+{
+  "skill_name": "dirflow",
+  "evals": [
+    {
+      "id": 1,
+      "name": "nextjs-app-feature-conflict",
+      "prompt": "In the codebase at D:\\QUDDUS\\DEVELOPMENT\\Productions\\DirFlow\\skills\\dirflow-workspace\\fixtures\\nextjs-app, add a billing invoice list feature and put the API helper in src/services/billing.ts with a client-side InvoiceTable component. Produce a concrete placement plan and proposed code/changes in your outputs directory (do NOT modify the original fixture directory directly).",
+      "expected_output": "Detects Next.js App Router with src/features/ feature-based layout and barrel exports, flags the conflict with the requested src/services/billing.ts path and pauses/asks before deviating, proposes placing code under src/features/billing/ (api/, components/, index.ts) plus src/app/billing/page.tsx, keeps page.tsx as a Server Component, puts 'use client' only on the interactive table component, and uses @/* aliases and kebab-case/neighbor naming.",
+      "files": [],
+      "expectations": [
+        "Explicitly identifies the conflict between the requested src/services/billing.ts path and the existing src/features/auth/api/ feature-based convention.",
+        "Pauses or asks to confirm before deviating from the existing feature-based layout instead of silently creating src/services/billing.ts.",
+        "Proposes placing billing code under src/features/billing/ with api/, components/, and barrel index.ts mirroring src/features/auth/.",
+        "Keeps src/app/billing/page.tsx as a Server Component (no 'use client') and puts 'use client' only on the interactive InvoiceTable component.",
+        "Uses kebab-case filenames and the @/* path alias matching tsconfig.json and existing neighbors."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "nestjs-module-endpoint",
+      "prompt": "In the codebase at D:\\QUDDUS\\DEVELOPMENT\\Productions\\DirFlow\\skills\\dirflow-workspace\\fixtures\\nestjs-api, add GET /orders and POST /orders endpoints with a request validation DTO and a unit test. Do NOT modify the original fixture directory — write all created/updated files (preserving relative paths) and a short summary into your outputs directory.",
+      "expected_output": "Detects NestJS module-first architecture, creates orders.module.ts, orders.controller.ts, orders.service.ts, dto/create-order.dto.ts, and orders.service.spec.ts inside src/orders/ mirroring src/users/, and updates src/app.module.ts to import OrdersModule.",
+      "files": [],
+      "expectations": [
+        "Creates orders.module.ts, orders.controller.ts, and orders.service.ts inside src/orders/.",
+        "Creates src/orders/dto/create-order.dto.ts using class-validator decorators mirroring src/users/dto/create-user.dto.ts.",
+        "Creates colocated unit test src/orders/orders.service.spec.ts mirroring src/users/users.service.spec.ts.",
+        "Updates src/app.module.ts to import and register OrdersModule alongside UsersModule.",
+        "Does not create non-NestJS folders such as src/routes/ or top-level src/controllers/."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "astro-v5-collection-island",
+      "prompt": "In the codebase at D:\\QUDDUS\\DEVELOPMENT\\Productions\\DirFlow\\skills\\dirflow-workspace\\fixtures\\astro-site, add a new 'changelog' content collection, a /changelog page using the existing layout, and an interactive tag filter bar for the entries. Do NOT modify the original fixture directory — write all created/updated files (preserving relative paths) and a short summary into your outputs directory.",
+      "expected_output": "Detects Astro v5 (src/content.config.ts, not v4 src/content/config.ts), updates src/content.config.ts with the changelog collection, creates src/pages/changelog.astro using src/layouts/BaseLayout.astro, puts the interactive tag filter as a React island component under src/components/ with an explicit client:* directive, and avoids 'use client' or unrelated architecture folders.",
+      "files": [],
+      "expectations": [
+        "Updates Astro v5 src/content.config.ts with the changelog collection using glob loader and does not create src/content/config.ts.",
+        "Creates src/pages/changelog.astro wrapping content in BaseLayout imported from ../layouts/BaseLayout.astro.",
+        "Places the interactive tag filter bar as a React component (.tsx) inside src/components/.",
+        "Hydrates the interactive React island in changelog.astro using an explicit client:* directive.",
+        "Does not use Next.js 'use client' directives or invent unrelated folders such as src/features/."
+      ]
+    }
+  ]
+}
