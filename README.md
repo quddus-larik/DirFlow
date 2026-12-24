@@ -26,6 +26,10 @@ Vanilla web** codebases:
 Works with **OpenCode, Codex, Antigravity (`agy`), Qoder, Zed, GitHub Copilot,
 VS Code**, and any coding agent supporting the `SKILL.md` format.
 
+## Why DirFlow
+
+Imagine opening a massive project built in a rush—dozens of files dumped into one folder, random names, and no clear place to find anything. You spend half your day just hunting for a single function, afraid that changing one line might break something hidden elsewhere. Then you run this skill, and in moments, the chaos turns into a clean, predictable blueprint: routes live in one place, logic in another, utilities neatly grouped. Suddenly, you stop wrestling with the mess and get back to actually building.
+
 ## What's Covered
 
 - **Frontend & Full-stack:** Vanilla JS/TS, React + Vite, Next.js (App Router, Pages Router, Hybrid), Astro.js, Vue 3 + Vite, Nuxt (3 & 4), SvelteKit

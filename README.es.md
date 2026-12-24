@@ -20,6 +20,10 @@ Dos habilidades multi-agente (estándar `SKILL.md`) para proyectos **JavaScript,
 
 Compatible con **OpenCode, Codex, Antigravity (`agy`), Qoder, Zed, GitHub Copilot, VS Code** y cualquier agente de programación compatible con el formato `SKILL.md`.
 
+## Por qué DirFlow
+
+Imagina abrir un proyecto enorme construido con prisa: docenas de archivos amontonados en una sola carpeta, nombres aleatorios y ningún lugar claro donde encontrar nada. Pasas medio día buscando una sola función, con miedo de que cambiar una línea rompa algo oculto en otro sitio. Luego ejecutas esta habilidad y, en instantes, el caos se convierte en un plano limpio y predecible: las rutas viven en un lugar, la lógica en otro y las utilidades bien agrupadas. De repente, dejas de pelear con el desorden y vuelves a construir de verdad.
+
 ## Qué incluye
 
 - **Frontend y Full-stack:** Vanilla JS/TS, React + Vite, Next.js (App Router, Pages Router, Hybrid), Astro.js, Vue 3 + Vite, Nuxt (3 y 4), SvelteKit

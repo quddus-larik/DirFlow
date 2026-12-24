@@ -20,6 +20,10 @@
 
 支持 **OpenCode、Codex、Antigravity（`agy`）、Qoder、Zed、GitHub Copilot、VS Code** 以及所有支持 `SKILL.md` 格式的编程智能体。
 
+## 为什么选择 DirFlow
+
+想象一下打开一个仓促搭建的大型项目——几十个文件堆在同一个文件夹里，命名毫无规律，根本不知道去哪里找东西。你花了半天时间只为找到一个函数，还生怕改一行代码就弄坏藏在别处的逻辑。运行这个技能后，短短片刻，混乱就变成了清晰、可预测的蓝图：路由集中在一处，逻辑各归其位，工具函数井然有序。突然之间，你不再与混乱缠斗，可以真正回到开发本身。
+
 ## 覆盖范围
 
 - **前端与全栈：** Vanilla JS/TS、React + Vite、Next.js（App Router、Pages Router、Hybrid）、Astro.js、Vue 3 + Vite、Nuxt（3 & 4）、SvelteKit
