@@ -1,3 +1,14 @@
+<p align="center">
+  <strong>English</strong> ·
+  <a href="./README.zh-CN.md">简体中文</a> ·
+  <a href="./README.es.md">Español</a> ·
+  <a href="./README.ja.md">日本語</a> ·
+  <a href="./README.ur.md">اردو</a> ·
+  <a href="./README.ar.md">العربية</a> ·
+  <a href="./README.fa.md">فارسی</a> ·
+  <a href="./README.hi.md">हिन्दी</a>
+</p>
+
 <img src="./assets/dirflow.png" alt="DirFlow" width="100%" />
 
 # DirFlow
