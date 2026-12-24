@@ -1,15 +1,16 @@
 ---
 name: dirflow
 description: >-
-  Strictly align generated and edited JavaScript, TypeScript, and Vanilla web
-  code with the existing codebase's directories, folder structure, naming
-  conventions, path aliases, and framework architecture. Use whenever creating
-  files, scaffolding features, adding routes/components/hooks/services/endpoints/modules,
-  moving or refactoring code, or implementing tasks inside any JS/TS/Vanilla
-  repo—including React + Vite, Next.js (App Router & Pages Router), Astro,
-  NestJS, Express, Fastify, Hono, Vue, Nuxt, SvelteKit, and monorepos—or any
-  feature-based, component-based, FSD, atomic design, MVC/layer, or
-  domain/module-based layout.
+  Strictly align, convert, or organize JavaScript, TypeScript, and Vanilla web
+  codebases around directory structures, folder layouts, naming conventions, path
+  aliases, and framework architecture. Use whenever creating files, adding
+  routes/components/hooks/services/endpoints/modules, moving or refactoring
+  code, OR when asked to change/convert an existing folder structure to another
+  structure and organize files (e.g., flat to feature-based, feature-based to
+  component-based, MVC/layer to domain/module-based, or into FSD/atomic design)
+  inside any JS/TS/Vanilla repo—including React + Vite, Next.js (App Router &
+  Pages Router), Astro, NestJS, Express, Fastify, Hono, Vue, Nuxt, SvelteKit,
+  and monorepos.
 ---
 
 # DirFlow — Codebase-First Structure Alignment (JS / TS / Vanilla)
@@ -120,6 +121,11 @@ Follow the detected repository structure strictly by default:
   `src/features/auth/api/`): **pause and briefly confirm** before deviating—show
   where the repo currently puts equivalent files and ask whether to follow the
   existing convention or create the requested path anyway.
+- **Explicit restructure / convert / organize request** (e.g., "change this
+  structure to feature-based", "convert feature-based to component-based",
+  "switch from MVC to domain modules", "organize these messy files"): switch to
+  **Restructure & Organize Mode** below and convert the existing structure to
+  the requested target structure—do **not** refuse or keep the old structure.
 - **Mixed / transitional structure** (e.g., legacy `pages/` plus new `app/`, or
   both `components/` and `features/`): follow the pattern used by the nearest
   active neighbors or newer files; if genuinely ambiguous, briefly confirm
@@ -128,6 +134,42 @@ Follow the detected repository structure strictly by default:
   an arbitrary complex architecture. Propose 1–2 concise layout options tailored
   to the chosen JS/TS framework (e.g., feature-based vs component/layer-based)
   and confirm before scaffolding.
+
+### Restructure & Organize Mode (change existing structure → target structure)
+
+Use this mode whenever the user asks to change an existing folder structure into
+another structure (in **any** direction: feature-based ↔ component-based ↔
+layer/MVC ↔ domain/module-based ↔ FSD ↔ atomic design) or to organize scattered
+files cleanly:
+
+1. **Read** [references/architecture-patterns.md](./references/architecture-patterns.md)
+   (especially §9 Converting & Organizing Structures) plus the matching
+   framework reference so framework-mandated directories stay intact.
+2. **Preserve framework entry points:** Keep file-based routing and required
+   framework files where the framework expects them (e.g., Next.js `app/`/`pages/`,
+   Astro `src/pages/` & `src/content.config.ts`, SvelteKit `src/routes/`, Nuxt
+   `pages/`/`server/`, NestJS `src/main.ts` & `src/app.module.ts`). Move and
+   organize the domain UI, hooks, API calls, services, DTOs, types, tests, and
+   helpers into the requested target structure, keeping route files as thin
+   wrappers.
+3. **Classify and organize every file:** Inspect imports/consumers first, build
+   a concise `old/path -> new/path` move map, group related files together
+   consistently (matching naming casing, suffixes, and colocated vs grouped
+   tests), and separate truly shared code (used by 2+ areas) from local code.
+   - If the user already specified the target structure clearly, proceed with
+     converting and organizing the files directly (show the move map briefly so
+     the change is easy to review).
+   - Only pause to confirm if the target structure is unspecified or a specific
+     domain boundary is genuinely ambiguous.
+4. **Move safely and update every reference:** Use `git mv` when inside a git
+   repo (if possible) to preserve history. Update all relative imports, path
+   aliases, barrel `index.ts`/`index.js` files, framework registrations
+   (NestJS `@Module`, Express/Fastify/Hono router mounts, workspace `exports`),
+   and test imports. Delete emptied old directories and avoid leaving duplicate
+   or stray files behind.
+5. **Verify zero broken links:** Search for stale imports pointing at old
+   paths, check target architecture boundaries (no circular imports or forbidden
+   layer imports), and run typecheck/lint/build/test commands if available.
 
 ### 6. Verify before finishing
 

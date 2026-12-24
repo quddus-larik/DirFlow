@@ -13,6 +13,7 @@ VS Code**, and any coding agent supporting the `SKILL.md` format.
 - **Frontend & Full-stack:** Vanilla JS/TS, React + Vite, Next.js (App Router, Pages Router, Hybrid), Astro.js, Vue 3 + Vite, Nuxt (3 & 4), SvelteKit
 - **Backend:** NestJS, Express.js, Fastify, Hono
 - **Architectures:** Feature-based, Component-based, Atomic Design, Feature-Sliced Design (FSD), Layer/MVC, Domain/Module-based, Monorepos & Workspaces
+- **Modes:** Align new code with existing conventions (strict match + conflict confirmation) **and** convert/organize an existing structure into any target structure (e.g., flat ↔ feature-based ↔ component-based ↔ MVC ↔ domain/module-based ↔ FSD ↔ atomic design) while keeping framework routes thin and imports intact
 
 ## Install
 

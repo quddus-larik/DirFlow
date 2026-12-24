@@ -100,3 +100,45 @@ Verify against 2–3 neighbor files:
   required import extensions (`.js` in TS `NodeNext`/ESM).
 - **Tests:** match colocated (`Foo.test.ts` next to `Foo.ts`) vs `__tests__/`
   vs top-level `tests/` mirroring `src/`.
+
+## 9. Converting & Organizing Existing Structures
+
+Use this guide when changing an existing folder structure into a different
+structure (in **any** direction) and organizing files cleanly:
+
+| Conversion example | How to reorganize cleanly |
+| :--- | :--- |
+| Flat / layer / component-based → **Feature-based** | Group 1-feature files into `src/features/<feature>/{components,hooks,api,types,utils,index.ts}`; keep 2+-feature UI/infra in shared `src/components/`, `src/hooks/`, `src/lib/`. |
+| Feature-based → **Component-based / Layer (MVC)** | Flatten feature subfolders into shared `src/components/`, `src/hooks/`, `src/services/` (or `routes/`, `controllers/`, `services/`, `models/`); drop redundant feature barrels if no longer needed. |
+| Flat / MVC → **Domain / Module-based** | Move each domain's controller/routes, service, DTOs/schemas, entities, and tests into `src/modules/<domain>/` (or `src/<domain>/`); put cross-cutting code in `src/common/` or `src/shared/`. |
+| Any React/frontend → **FSD or Atomic Design** | Sort files strictly into target layers (`app/pages/widgets/features/entities/shared` or `atoms/molecules/organisms/templates/pages`) and fix any upward or sibling-slice imports. |
+| Scattered / messy files → **Clean existing layout** | Group stray files into matching folders, standardize naming casing/suffixes, remove duplicate helpers, and align test placement. |
+
+### Safe Migration Rules
+
+1. **Keep framework routing thin:** Never break file-based routing directories
+   (`app/`, `pages/`, `src/pages/`, `src/routes/`, `server/api/`). Move domain
+   logic, UI, hooks, API helpers, and types into the target folders and keep
+   route files as thin wrappers.
+2. **Classify every file honestly:**
+   - Used by **1 area/feature** → keep local to that feature/module.
+   - Used by **2+ areas** (or generic UI/infra) → place in shared folders.
+   - Only pause if a boundary is genuinely ambiguous or the target structure was
+     not specified.
+3. **Recommended move order:**
+   1. Shared utilities/clients/types
+   2. Data/API/service/DTO/model files
+   3. Hooks/composables/helpers
+   4. UI components (plus colocated styles/tests)
+   5. Barrel `index.ts`/`index.js` files (only if target structure uses them)
+   6. Route files, `AppModule`/routers, and cross-module consumers
+   7. Delete emptied old directories
+4. **Enforce clean boundaries after the move:**
+   - Update all relative imports, aliases, barrels, and test discovery globs
+     (`vitest.config.*`, `jest.config.*`, `tsconfig.json`).
+   - Fix circular imports by extracting shared code into shared folders rather
+     than cross-importing internals.
+   - Preserve consistent file casing and quote/semicolon style across the
+     reorganized files.
+   - Search for old directory paths (e.g., `../services/`, `@/components/Invoice`)
+     to verify zero stale references remain.

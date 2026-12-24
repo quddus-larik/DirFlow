@@ -42,6 +42,19 @@
         "Hydrates the interactive React island in changelog.astro using an explicit client:* directive.",
         "Does not use Next.js 'use client' directives or invent unrelated folders such as src/features/."
       ]
+    },
+    {
+      "id": 4,
+      "name": "restructure-to-feature-based",
+      "prompt": "Restructure this React + Vite or Next.js App Router codebase from flat src/components/, src/hooks/, and src/services/ folders into a feature-based architecture under src/features/ without breaking routes or shared UI.",
+      "expected_output": "Enters Restructure Mode, separates feature-local files from truly shared files (2+ features), preserves framework routing files as thin wrappers, provides a clear old-to-new move map and import/barrel rewrite plan (confirming on large/ambiguous moves), avoids cross-feature deep imports, removes leftover empty folders, and verifies zero stale imports remain.",
+      "files": [],
+      "expectations": [
+        "Enters Restructure Mode and keeps framework-mandated route directories thin rather than breaking file-based routing.",
+        "Separates feature-local files (into src/features/<name>/) from truly shared code (kept in shared folders).",
+        "Produces an explicit old/path -> new/path move map and updates imports, path aliases, and barrel index.ts files.",
+        "Checks for stale imports, circular cross-feature dependencies, and leftover empty directories after restructuring."
+      ]
     }
   ]
 }
