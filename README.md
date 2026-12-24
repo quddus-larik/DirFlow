@@ -1,3 +1,5 @@
+<img src="./assets/dirflow.png" alt="DirFlow" width="100%" />
+
 # DirFlow
 
 Two cross-agent skills (`SKILL.md` standard) for **JavaScript, TypeScript, and
