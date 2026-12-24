@@ -1,9 +1,14 @@
 # DirFlow
 
-A cross-agent skill (`SKILL.md` standard) that teaches coding agents to write
-**JavaScript, TypeScript, and Vanilla web** code strictly aligned with the
-existing repository's directory tree, folder structure, naming conventions, path
-aliases, and framework architecture.
+Two cross-agent skills (`SKILL.md` standard) for **JavaScript, TypeScript, and
+Vanilla web** codebases:
+
+- **`dirflow`** — Aligns new code with the existing repo structure (strict match
+  + conflict confirmation) and converts/organizes existing structures into any
+  requested target structure.
+- **`dirflow-audit`** — Optimistically scans a codebase (read-only), explains
+  its current structure clearly for developers, and recommends the best-fit,
+  right-sized folder structure for that app or website.
 
 Works with **OpenCode, Codex, Antigravity (`agy`), Qoder, Zed, GitHub Copilot,
 VS Code**, and any coding agent supporting the `SKILL.md` format.
@@ -17,31 +22,38 @@ VS Code**, and any coding agent supporting the `SKILL.md` format.
 
 ## Install
 
-Once published to GitHub:
-
 ```bash
-# Project-local install
-npx skills add <owner>/DirFlow@dirflow
+# Install both skills (project-local)
+npx skills add quddus-larik/DirFlow
 
-# Global install
-npx skills add <owner>/DirFlow@dirflow -g -y
+# Install a specific skill globally
+npx skills add quddus-larik/DirFlow@dirflow -g -y
+npx skills add quddus-larik/DirFlow@dirflow-audit -g -y
 ```
 
-Or copy `skills/dirflow/` into your agent's skills directory (e.g., `.agents/skills/dirflow/`).
+Or copy `skills/dirflow/` and/or `skills/dirflow-audit/` into your agent's
+skills directory (e.g., `.agents/skills/`).
 
 ## Repository Layout
 
 ```text
-skills/dirflow/
-├── SKILL.md                           # Core workflow & strict-match rules
-├── scripts/
-│   └── inspect-structure.mjs          # Zero-dependency read-only repo inspector
-└── references/
-    ├── nextjs.md                      # Next.js App / Pages / Hybrid
-    ├── astro.md                       # Astro.js & content collections
-    ├── vanilla-and-frontend.md        # Vanilla JS/TS, React+Vite, Vue, Nuxt, SvelteKit
-    ├── backend.md                     # NestJS, Express, Fastify, Hono
-    └── architecture-patterns.md       # Feature-based, Component, Atomic, FSD, MVC, Monorepos
+skills/
+├── dirflow/                           # Align, convert & organize code structures
+│   ├── SKILL.md
+│   ├── scripts/
+│   │   └── inspect-structure.mjs      # Zero-dependency read-only inspector
+│   └── references/
+│       ├── nextjs.md                  # Next.js App / Pages / Hybrid
+│       ├── astro.md                   # Astro.js & content collections
+│       ├── vanilla-and-frontend.md    # Vanilla JS/TS, React+Vite, Vue, Nuxt, SvelteKit
+│       ├── backend.md                 # NestJS, Express, Fastify, Hono
+│       └── architecture-patterns.md   # Patterns, conversion guide & monorepos
+└── dirflow-audit/                     # Read-only codebase scanner & advisor
+    ├── SKILL.md
+    ├── scripts/
+    │   └── scan-codebase.mjs          # Zero-dependency read-only audit scanner
+    └── references/
+        └── structure-recommendations.md  # Framework x Scale preferred layouts
 ```
 
 ## License
